@@ -11,7 +11,7 @@ Guide **Steady Eddy** across multiple worlds—from the Overworld to the Undergr
 * **Two Distinct Worlds:** World 1 (Overworld) and World 2 (The Cave) with unique tilesets, hazards, and layouts.
 * **Interactive Characters & Lore:** Chat with Auntie Bunty, Denis the Miner, and read signposts along the way.
 * **Difficulty Modes:** Toggle between **Easy** and **Hard** mode directly from the title menu.
-* **Smooth Hardware-Accelerated Graphics:** Mode 8 (`320x240`, 64 colours, double-buffered) with custom `RGBA2222` tiles and hardware sprites.
+* **Smooth Graphics:** Mode 8 (`320x240`, 64 colours) with custom `RGBA2222` tiles and software sprites.
 * **Custom PCM Audio & BGM:** Multi-part background music and sound effects powered by the Agon VDP audio engine.
 * **Dual Input Support:** Full keyboard and Atari-style GPIO joystick support.
 
@@ -22,8 +22,7 @@ Guide **Steady Eddy** across multiple worlds—from the Overworld to the Undergr
 | **Move Left / Right** | Left / Right Arrows | Left / Right |
 | **Climb Ladders / Read Signs** | Up / Down Arrows | Up / Down |
 | **Jump / Select** | `Space` / `Enter` | Fire Button 1 |
-| **Action** | `X` | Fire Button 2 |
-| **Quit to MOS** | `Esc` | — |
+| **Reboot Agon** | `Esc` | — |
 
 ### Title Menu Shortcuts
 * **`P`** — Play Game
@@ -43,7 +42,7 @@ Guide **Steady Eddy** across multiple worlds—from the Overworld to the Undergr
 ez80asm loader.asm steady_eddy.bin
 ```
 
-# Run on Agon Light 2
+### Run on Agon Light 2
 ```bash
 LOAD steady_eddy.bin
 RUN
