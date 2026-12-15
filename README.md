@@ -41,12 +41,15 @@ Guide **Steady Eddy** across multiple worlds—from the Overworld to the Undergr
 ### Assemble
 ```bash
 ez80asm loader.asm steady_eddy.bin
+```
 
 # Run on Agon Light 2
+```bash
 LOAD steady_eddy.bin
 RUN
+```
 
-# Credits
+## Credits
 Code & Design: Steve (Lovejoy777)
 Tiles & Sprites: Adapted from the Brackeys Platformer Bundle on itchio.
 Special Thanks: The Discord development community, You know who you are.  ;-D
