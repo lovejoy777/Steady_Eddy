@@ -49,6 +49,8 @@ RUN
 ```
 
 ## Credits
+```
 Code & Design: Steve (Lovejoy777)
 Tiles & Sprites: Adapted from the Brackeys Platformer Bundle on itchio.
 Special Thanks: The Discord development community, You know who you are.  ;-D
+```
