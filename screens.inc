@@ -145,6 +145,7 @@ Show_Options_Screen:
 
 .start_game_pressed:
     call Show_Intro_Screen
+    call Wait_For_Key_Release
     SET_TXT_BG_COL black
     SET_GCOL_BG_COL sky_blue
     CLG
@@ -154,20 +155,23 @@ Show_Options_Screen:
 
 ; =========================================================================
 ; Wait_For_Screen_Advance
-; 1. Waits until Space / Enter / Fire is released (prevents accidental skip
-;    without blocking fast double-taps like Delay_Frames_Timer does).
-; 2. Polls Space / Enter / Fire at a full 60 Hz (every VBLANK) so short
-;    physical key taps on Agon hardware are never missed.
-; 3. Paces Update_Title_BGM and Update_Blinking_Spacebar at 30 Hz.
+; Non-blocking 60 Hz keyboard/joystick poll using sysvar_time (ix + 0)
+; instead of V_SYNC, so the real Agon hardware never drops a key press
+; while the VDP is busy.
 ; =========================================================================
 Wait_For_Screen_Advance:
     xor  a
     ld   (title_half_tick), a
 
-    ; --- Phase 1: Wait for release of Space / Enter / Fire ---
+    ; Snapshot current VBLANK tick
+    ld   a, $08
+    rst.lil $08
+    ld   a, (ix + 0)
+    ld   (last_vblank_tick), a
+
+    ; --- Phase 1: Wait until Space / Enter / Fire is released ---
 .wait_release_loop:
-    V_SYNC
-    call .tick_screen_30hz
+    call .check_30hz_tick
 
     ld   hl, bind_enter_byte
     call Check_Action_Key
@@ -176,10 +180,9 @@ Wait_For_Screen_Advance:
     call Check_Jump_Input
     jr   nz, .wait_release_loop
 
-    ; --- Phase 2: Poll at full 60 Hz for a fresh press ---
+    ; --- Phase 2: Wait for a fresh press (polled continuously!) ---
 .wait_press_loop:
-    V_SYNC
-    call .tick_screen_30hz
+    call .check_30hz_tick
 
     ld   hl, bind_enter_byte
     call Check_Action_Key
@@ -189,13 +192,35 @@ Wait_For_Screen_Advance:
     jr   z, .wait_press_loop
     ret
 
-.tick_screen_30hz:
-    ld   a, (title_half_tick)
-    xor  1
-    ld   (title_half_tick), a
-    ret  z
+.check_30hz_tick:
+    ld   a, $08
+    rst.lil $08
+    ld   a, (ix + 0)                ; Current centisecond / VBLANK tick
+    ld   hl, last_vblank_tick
+    sub  (hl)
+    cp   2                          ; Has 1 full 30 Hz interval (2 centiseconds) passed?
+    ret  c
+
+    ld   a, (ix + 0)
+    ld   (hl), a                    ; Update last_vblank_tick
+
     call Update_Title_BGM
     call Update_Blinking_Spacebar
+    ret
+
+; -------------------------------------------------------------------------
+; Wait_For_Key_Release
+; Waits until Space / Enter / Fire is completely released before returning
+; to the menu loop, preventing instant re-triggering of the same option.
+; -------------------------------------------------------------------------
+Wait_For_Key_Release:
+.wkr_loop:
+    ld   hl, bind_enter_byte
+    call Check_Action_Key
+    jr   nz, .wkr_loop
+
+    call Check_Jump_Input
+    jr   nz, .wkr_loop
     ret
 
 ; =========================================================================
@@ -300,16 +325,19 @@ Show_Intro_Screen:
 .open_story:
     call Show_Story_Screen
     call Draw_Title_Graphics
+    call Wait_For_Key_Release
     jp   .title_loop
 
 .open_instructions:
     call Show_Instructions_Screen
     call Draw_Title_Graphics
+    call Wait_For_Key_Release
     jp   .title_loop
 
 .open_credits:
     call Show_Credits_Screen
     call Draw_Title_Graphics
+    call Wait_For_Key_Release
     jp   .title_loop
 
 .toggle_easy_mode:

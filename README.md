@@ -31,18 +31,12 @@ Guide **Steady Eddy** across multiple worlds—from the Overworld to the Undergr
 * **`C`** — Credits
 * **`M`** — Toggle Easy / Hard Mode
 
-## Building & Running
+## Running
 
 ### Requirements
-* [ez80asm](https://github.com/envenomator/agon-ez80asm) assembler
 * [fab-agon-emulator](https://github.com/tomm/fab-agon-emulator) or real **Agon Light 2** hardware running MOS + VDP
 
-### Assemble
-```bash
-ez80asm loader.asm steady_eddy.bin
-```
-
-### Run on Agon Light 2
+### Run on Agon Light 2 or Console8
 ```bash
 LOAD steady_eddy.bin
 RUN
